@@ -1,4 +1,4 @@
-"""Forensic data analysis and matplotlib/numpy chart generation for hahguard."""
+"""Forensic data analysis and matplotlib/numpy chart generation for hashguard."""
 
 from __future__ import annotations
 
@@ -7,8 +7,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from hahguard.core.reporter import build_macb_timeline
-from hahguard.core.storage import ForensicStore
+from hashguard.core.reporter import build_macb_timeline
+from hashguard.core.storage import ForensicStore
 
 
 def generate_forensic_charts(

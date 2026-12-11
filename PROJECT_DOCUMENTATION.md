@@ -1,4 +1,4 @@
-# Project Documentation: hahguard — File Integrity Monitoring and Tamper Detection
+# Project Documentation: hashguard — File Integrity Monitoring and Tamper Detection
 
 **Course / Program:** M.Sc. Digital Forensics and Information Security (Semester I)  
 **Domain / Forensic Area:** File System Forensics  
@@ -6,24 +6,24 @@
 **Guide / Examiner:** Om Prakash Chaurasia  
 **Submission / Presentation Date:** 2026-12-14 (Monday)  
 **Repository:** https://github.com/bapuji26015836-lgtm/hashguard  
-**Software Version:** `hahguard` v1.0.0 (Python 3.10+)
+**Software Version:** `hashguard` v1.0.0 (Python 3.10+)
 
 ### Group Members & Responsibilities
 | # | Member Name | Register No. | Component Owned | Primary Modules |
 | --- | --- | --- | --- | --- |
-| 1 | Vadlamudi Dola Venkata Durga Lakshmi Srija | `26MSDFR033` | Menu, input & CLI validation | `main.py`, `hahguard/cli.py` |
-| 2 | Ashwin | `26MSDFR045` | Core hashing & tamper scanner | `hahguard/core/hashing.py`, `hahguard/core/scanner.py` |
-| 3 | P Nagaraju | `26MSDFR047` | Data structures, models & YARA/IOC rules | `hahguard/core/models.py`, `hahguard/core/rules.py` |
-| 4 | Pranit Kumar | `26MSDFR052` | Custody DB, files & forensics | `hahguard/core/storage.py`, `hahguard/core/forensics.py` |
-| 5 | K Bapuji Naik | `26MSDFR057` | Data analysis, charts, watcher, reports & web UI | `hahguard/core/charts.py`, `hahguard/core/monitor.py`, `hahguard/core/reporter.py`, `hahguard/web/server.py` |
+| 1 | Vadlamudi Dola Venkata Durga Lakshmi Srija | `26MSDFR033` | Menu, input & CLI validation | `main.py`, `hashguard/cli.py` |
+| 2 | Ashwin | `26MSDFR045` | Core hashing & tamper scanner | `hashguard/core/hashing.py`, `hashguard/core/scanner.py` |
+| 3 | P Nagaraju | `26MSDFR047` | Data structures, models & YARA/IOC rules | `hashguard/core/models.py`, `hashguard/core/rules.py` |
+| 4 | Pranit Kumar | `26MSDFR052` | Custody DB, files & forensics | `hashguard/core/storage.py`, `hashguard/core/forensics.py` |
+| 5 | K Bapuji Naik | `26MSDFR057` | Data analysis, charts, watcher, reports & web UI | `hashguard/core/charts.py`, `hashguard/core/monitor.py`, `hashguard/core/reporter.py`, `hashguard/web/server.py` |
 
 ---
 
 ## 1. Abstract
 
-**hahguard** is a zero-dependency Python file integrity monitoring (FIM) and file system forensics toolkit built to detect unauthorized modifications and anti-forensic evasion on monitored directories and evidence volumes. Conventional integrity checkers verify only a single cryptographic hash, leaving investigators blind to *where* inside a large file tampering occurred, whether timestamps were forged (**timestomping**), whether binaries were disguised under benign extensions (**masquerading**), or whether the baseline database itself was altered.
+**hashguard** is a zero-dependency Python file integrity monitoring (FIM) and file system forensics toolkit built to detect unauthorized modifications and anti-forensic evasion on monitored directories and evidence volumes. Conventional integrity checkers verify only a single cryptographic hash, leaving investigators blind to *where* inside a large file tampering occurred, whether timestamps were forged (**timestomping**), whether binaries were disguised under benign extensions (**masquerading**), or whether the baseline database itself was altered.
 
-`hahguard` solves these challenges by combining single-pass multi-algorithm hashing (`SHA-256`, `BLAKE2b`, `SHA-512`), 64 KiB block-level tamper localization, nanosecond **MACB** timestamp forensics, magic-byte signature validation, Shannon entropy anomaly detection, Windows NTFS Alternate Data Stream (ADS) enumeration, and a built-in **YARA-style IOC signature engine**. All baselines are sealed with `HMAC-SHA256`, and all forensic events are recorded in a `SHA-256` hash-chained SQLite audit ledger. Results can be explored via an interactive terminal menu (`main.py`), CLI subcommands (`python -m hahguard`), a zero-dependency local web console (`hahguard serve`), Matplotlib/NumPy PNG visualizations, and exported `HTML`, `CSV`, and `JSON` reports.
+`hashguard` solves these challenges by combining single-pass multi-algorithm hashing (`SHA-256`, `BLAKE2b`, `SHA-512`), 64 KiB block-level tamper localization, nanosecond **MACB** timestamp forensics, magic-byte signature validation, Shannon entropy anomaly detection, Windows NTFS Alternate Data Stream (ADS) enumeration, and a built-in **YARA-style IOC signature engine**. All baselines are sealed with `HMAC-SHA256`, and all forensic events are recorded in a `SHA-256` hash-chained SQLite audit ledger. Results can be explored via an interactive terminal menu (`main.py`), CLI subcommands (`python -m hashguard`), a zero-dependency local web console (`hashguard serve`), Matplotlib/NumPy PNG visualizations, and exported `HTML`, `CSV`, and `JSON` reports.
 
 ---
 
@@ -46,10 +46,10 @@ During post-exploitation or insider tampering incidents, adversaries routinely a
 ```text
 haashguard/
 ├── main.py                      # Interactive terminal menu (options 0–9) with error handling
-├── pyproject.toml               # Package metadata & `hahguard` console script entry point
-├── hahguard/
+├── pyproject.toml               # Package metadata & `hashguard` console script entry point
+├── hashguard/
 │   ├── __init__.py              # Version & domain metadata
-│   ├── __main__.py              # `python -m hahguard` launcher
+│   ├── __main__.py              # `python -m hashguard` launcher
 │   ├── cli.py                   # Argparse subcommands (`init`, `scan`, `inspect`, `watch`, `timeline`,
 │   │                            # `verify-chain`, `report`, `baselines`, `rules`, `charts`, `serve`, `demo`)
 │   ├── core/
@@ -67,30 +67,30 @@ haashguard/
 │       ├── server.py            # `ThreadingHTTPServer` & REST API endpoints
 │       └── static/index.html    # Dark-themed forensic investigation dashboard
 └── tests/
-    └── test_hahguard.py         # 8 unit and integration tests covering all subsystems
+    └── test_hashguard.py         # 8 unit and integration tests covering all subsystems
 ```
 
 ---
 
 ## 4. Core Forensic Methodology & Algorithms
 
-### 4.1 Single-Pass Multi-Hashing & Chunk Localization (`hahguard/core/hashing.py`)
+### 4.1 Single-Pass Multi-Hashing & Chunk Localization (`hashguard/core/hashing.py`)
 `stream_file_forensics(file_path, chunk_size=65536)` reads each regular file once in 64 KiB chunks:
 - Updates `hashlib.sha256()`, `hashlib.blake2b()`, and `hashlib.sha512()` simultaneously.
 - Computes a 16-byte `blake2b` digest per 64 KiB chunk (`chunk_hashes`), enabling `localize_modified_chunks()` to classify exact byte offset intervals as `MODIFIED`, `APPENDED`, or `TRUNCATED`.
 - Accumulates a 256-bucket byte histogram in the same pass to compute **Shannon entropy** ($H = -\sum p_i \log_2 p_i$, range `0.0` to `8.0` bits/byte).
 
-### 4.2 Tamper-Evident Storage & Chain of Custody (`hahguard/core/storage.py`)
-`ForensicStore` persists data in `.hahguard/hahguard.db` (SQLite WAL mode with foreign keys enabled):
+### 4.2 Tamper-Evident Storage & Chain of Custody (`hashguard/core/storage.py`)
+`ForensicStore` persists data in `.hashguard/hashguard.db` (SQLite WAL mode with foreign keys enabled):
 - **Tables:**
   - `baselines(baseline_id, name, root_path, created_at, file_count, exclude_patterns, manifest_hmac)`
   - `baseline_files(baseline_id, rel_path, sha256, record_json)`
   - `scans(scan_id, baseline_id, started_at, finished_at, status, summary_json)`
   - `audit_ledger(seq, timestamp, event_type, payload_json, prev_hash, entry_hash)`
-- **HMAC Sealing:** `save_baseline()` builds a canonical sorted JSON manifest of `(rel_path, size, sha256, blake2b, mtime_ns, mode)` and signs it with `HMAC-SHA256` using the 256-bit key in `.hahguard/.hahguard.custody.key` (or `HAHGUARD_KEY` / `--key`).
+- **HMAC Sealing:** `save_baseline()` builds a canonical sorted JSON manifest of `(rel_path, size, sha256, blake2b, mtime_ns, mode)` and signs it with `HMAC-SHA256` using the 256-bit key in `.hashguard/.hashguard.custody.key` (or `HASHGUARD_KEY` / `--key`).
 - **Hash-Chained Audit Ledger:** Every `BASELINE_SEALED` and `INTEGRITY_SCAN_COMPLETED` event links to the previous record via `SHA-256(timestamp | event_type | payload_json | prev_hash)`, starting from genesis `prev_hash = "0" * 64`. `verify_audit_chain()` recomputes every link and flags `BASELINE_TAMPERED` (`COMPROMISED_EVIDENCE`) on any discrepancy.
 
-### 4.3 MACB Timestamps, Timestomping & Metadata (`hahguard/core/forensics.py`)
+### 4.3 MACB Timestamps, Timestomping & Metadata (`hashguard/core/forensics.py`)
 - **MACB Extraction:** `extract_timestamps()` captures nanosecond-precision `st_mtime_ns`, `st_atime_ns`, `st_ctime_ns`, and `st_birthtime_ns` (via `os.stat(..., follow_symlinks=False)`).
 - **Static & Differential Timestomp Detection:**
   - `RETROGRADE_MTIME_BEFORE_BIRTHTIME` (`mtime_ns < birthtime_ns`)
@@ -101,7 +101,7 @@ haashguard/
 - **Magic-Byte Masquerade Detection:** `detect_magic_type()` inspects the first 64 header bytes against 20 known signatures (`MZ` PE/DOS, `\x7fELF`, Mach-O, `%PDF-`, `PK\x03\x04` ZIP/OOXML, PNG, JPEG, GIF, SQLite 3, GZIP, RAR, 7z, Shebang) and flags `MASQUERADE_DETECTED` when binary magic appears inside text or mismatched extensions.
 - **Windows NTFS Alternate Data Streams (ADS):** On `win32`, `enumerate_ntfs_ads()` invokes `kernel32.FindFirstStreamW` / `FindNextStreamW` via `ctypes` to detect hidden non-default streams (ignoring `::$DATA`).
 
-### 4.4 YARA-Style Signature & IOC Rule Engine (`hahguard/core/rules.py`)
+### 4.4 YARA-Style Signature & IOC Rule Engine (`hashguard/core/rules.py`)
 `RuleEngine` parses `.yar`/`.yara` syntax with zero external dependencies:
 - **Supported Constructs:** Rule tags, `meta:` key-values (`severity`, `mitre`, `description`), text strings (`nocase`, `ascii`, `wide`, `fullword`), hex byte patterns (`??` wildcards, `[n-m]` jumps), PCRE-style regex (`/pattern/ism`), and a safe recursive-descent condition evaluator (`any of them`, `all of them`, `N of ($prefix*)`, `$var at <offset>`, `#var`, `filesize < 1MB`, `and`, `or`, `not`).
 - **Built-in Forensic Rules (`BUILTIN_YARA_RULES`):**
@@ -112,7 +112,7 @@ haashguard/
   5. `Suspicious_ELF_Header_Bytes` (`LOW`, `MITRE T1027`) — `\x7fELF` binary header
 
 ### 4.5 Differential Scanner, Rename Correlation & Continuous Monitor
-`run_integrity_scan()` in `hahguard/core/scanner.py` correlates missing baseline files against newly created files by `SHA-256` to distinguish `FILE_RENAMED` moves from `FILE_DELETED` + `FILE_CREATED`, runs `compare_records()` on common files, and scans modified/created files with `RuleEngine`. `watch_directory()` in `hahguard/core/monitor.py` polls periodically and deduplicates alerts into a JSONL stream.
+`run_integrity_scan()` in `hashguard/core/scanner.py` correlates missing baseline files against newly created files by `SHA-256` to distinguish `FILE_RENAMED` moves from `FILE_DELETED` + `FILE_CREATED`, runs `compare_records()` on common files, and scans modified/created files with `RuleEngine`. `watch_directory()` in `hashguard/core/monitor.py` polls periodically and deduplicates alerts into a JSONL stream.
 
 ---
 
@@ -137,7 +137,7 @@ haashguard/
 ### 6.1 Interactive Menu (`python main.py`)
 Options `0–9`: Seal baseline (`1`), Verify integrity scan (`2`), Deep single-file inspect (`3`), YARA/IOC hunt (`4`), MACB timeline (`5`), Generate 3 PNG charts (`6`), Export HTML/CSV/JSON report (`7`), Verify HMAC & custody ledger (`8`), Run 6-attack demo (`9`), Exit (`0`).
 
-### 6.2 CLI Commands (`python -m hahguard <command>`)
+### 6.2 CLI Commands (`python -m hashguard <command>`)
 - `init <path> [--name ...]` — Seal a cryptographic baseline
 - `scan [path] [--baseline ...] [--rules ...] [--scan-all-rules]` — Run integrity verification
 - `inspect <file> [--rules ...] [--json]` — Deep single-file triage
@@ -150,14 +150,14 @@ Options `0–9`: Seal baseline (`1`), Verify integrity scan (`2`), Deep single-f
 - `serve [--host 127.0.0.1] [--port 8420]` — Launch interactive web console
 - `demo [--report-out ...] [--charts-dir ...]` — Run isolated 6-attack simulation
 
-### 6.3 Web Forensic Console REST API (`hahguard/web/server.py`)
+### 6.3 Web Forensic Console REST API (`hashguard/web/server.py`)
 `GET /api/overview`, `POST /api/baselines`, `POST /api/scan`, `GET /api/timeline`, `GET /api/rules`, `POST /api/hunt`, `GET /api/inspect`, `GET /api/report`.
 
 ---
 
 ## 7. Experimental Validation & Observed Results
 
-Running `python -m hahguard demo --charts-dir charts` seals a 5-file isolated baseline and simulates 6 tamper scenarios, completing in ~100–140 ms with status `TAMPER_DETECTED` (**11 findings: 3 CRITICAL, 5 HIGH, 3 MEDIUM**):
+Running `python -m hashguard demo --charts-dir charts` seals a 5-file isolated baseline and simulates 6 tamper scenarios, completing in ~100–140 ms with status `TAMPER_DETECTED` (**11 findings: 3 CRITICAL, 5 HIGH, 3 MEDIUM**):
 
 | Target File | Attack Simulated | Findings Triggered | Observed Evidence |
 | --- | --- | --- | --- |
@@ -177,7 +177,7 @@ Running `python -m hahguard demo --charts-dir charts` seals a 5-file isolated ba
 
 ## 8. Software Verification & Test Suite
 
-Automated verification in `tests/test_hahguard.py` (`python -m unittest discover -s tests -v`) executes **8 test cases** (all passing in `5.720s`):
+Automated verification in `tests/test_hashguard.py` (`python -m unittest discover -s tests -v`) executes **8 test cases** (all passing in `5.720s`):
 1. `test_single_pass_hash_entropy_and_chunk_localization` — Verifies 64 KiB/4 KiB chunk-level byte-range localization.
 2. `test_magic_masquerade_detection` — Verifies PE/MZ spoofing under `.txt` vs. `.exe`.
 3. `test_static_timestomping_heuristics` — Verifies retrograde `mtime < birthtime` and sub-second zeroing detection.

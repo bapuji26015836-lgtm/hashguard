@@ -7,8 +7,8 @@ __pycache__/
 build/
 dist/
 
-# hahguard local forensic databases, custody keys & runtime logs
-.hahguard/
+# hashguard local forensic databases, custody keys & runtime logs
+.hashguard/
 *.db
 *.db-wal
 *.db-shm

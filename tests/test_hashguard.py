@@ -1,4 +1,4 @@
-"""Comprehensive unit and integration test suite for hahguard."""
+"""Comprehensive unit and integration test suite for hashguard."""
 
 from __future__ import annotations
 
@@ -15,21 +15,21 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-from hahguard.cli import main as cli_main
-from hahguard.core.charts import generate_forensic_charts
-from hahguard.core.forensics import (
+from hashguard.cli import main as cli_main
+from hashguard.core.charts import generate_forensic_charts
+from hashguard.core.forensics import (
     analyze_static_timestomping,
     capture_file_record,
     detect_magic_type,
 )
-from hahguard.core.hashing import DEFAULT_CHUNK_SIZE, localize_modified_chunks, stream_file_forensics
-from hahguard.core.models import FindingType, ForensicTimestamps, Severity
-from hahguard.core.monitor import watch_directory
-from hahguard.core.reporter import build_macb_timeline, export_timeline_csv, write_report
-from hahguard.core.rules import RuleEngine, parse_yara_rules
-from hahguard.core.scanner import create_baseline, run_integrity_scan
-from hahguard.core.storage import ForensicStore
-from hahguard.web.server import create_server
+from hashguard.core.hashing import DEFAULT_CHUNK_SIZE, localize_modified_chunks, stream_file_forensics
+from hashguard.core.models import FindingType, ForensicTimestamps, Severity
+from hashguard.core.monitor import watch_directory
+from hashguard.core.reporter import build_macb_timeline, export_timeline_csv, write_report
+from hashguard.core.rules import RuleEngine, parse_yara_rules
+from hashguard.core.scanner import create_baseline, run_integrity_scan
+from hashguard.core.storage import ForensicStore
+from hashguard.web.server import create_server
 
 
 class TestHashingAndLocalization(unittest.TestCase):
@@ -231,7 +231,7 @@ class TestWatchCLIAndWebServer(unittest.TestCase):
                 # 1. GET /
                 with urllib.request.urlopen(f"http://127.0.0.1:{port}/") as resp:
                     self.assertEqual(resp.status, 200)
-                    self.assertIn(b"hahguard", resp.read())
+                    self.assertIn(b"hashguard", resp.read())
 
                 # 2. POST /api/baselines
                 req = urllib.request.Request(

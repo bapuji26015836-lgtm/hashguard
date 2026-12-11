@@ -1,4 +1,4 @@
-"""Zero-dependency HTTP server and REST API for the hahguard forensic web console."""
+"""Zero-dependency HTTP server and REST API for the hashguard forensic web console."""
 
 from __future__ import annotations
 
@@ -9,12 +9,12 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
-from hahguard import __app_name__, __domain__, __title__, __version__
-from hahguard.core.forensics import capture_file_record, ns_to_iso
-from hahguard.core.reporter import build_macb_timeline, write_report
-from hahguard.core.rules import RuleEngine
-from hahguard.core.scanner import create_baseline, run_integrity_scan, walk_target_files
-from hahguard.core.storage import ForensicStore
+from hashguard import __app_name__, __domain__, __title__, __version__
+from hashguard.core.forensics import capture_file_record, ns_to_iso
+from hashguard.core.reporter import build_macb_timeline, write_report
+from hashguard.core.rules import RuleEngine
+from hashguard.core.scanner import create_baseline, run_integrity_scan, walk_target_files
+from hashguard.core.storage import ForensicStore
 
 STATIC_DIR = Path(__file__).parent / "static"
 
@@ -165,7 +165,7 @@ class ForensicRequestHandler(BaseHTTPRequestHandler):
                     "json": "application/json; charset=utf-8",
                     "csv": "text/csv; charset=utf-8",
                 }.get(fmt, "text/plain; charset=utf-8")
-                self._send_text(content, mime, filename=f"hahguard-report.{fmt}")
+                self._send_text(content, mime, filename=f"hashguard-report.{fmt}")
             except Exception as exc:
                 self._send_json({"error": str(exc)}, status=HTTPStatus.BAD_REQUEST)
             return
@@ -268,7 +268,7 @@ def create_server(store: ForensicStore, host: str = "127.0.0.1", port: int = 842
 def run_server(store: ForensicStore, host: str = "127.0.0.1", port: int = 8420) -> None:
     """Start the interactive forensic web console and block until interrupted."""
     server = create_server(store, host=host, port=port)
-    print(f"hahguard Forensic Console listening on http://{host}:{port}")
+    print(f"hashguard Forensic Console listening on http://{host}:{port}")
     print(f"Forensic DB: {store.db_path}")
     print("Press Ctrl+C to stop.")
     try:

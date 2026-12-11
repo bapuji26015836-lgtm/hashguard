@@ -9,9 +9,9 @@ import json
 from pathlib import Path
 from typing import Any
 
-from hahguard.core.forensics import ns_to_iso
-from hahguard.core.models import FileRecord
-from hahguard.core.storage import ForensicStore
+from hashguard.core.forensics import ns_to_iso
+from hashguard.core.models import FileRecord
+from hashguard.core.storage import ForensicStore
 
 
 def build_macb_timeline(records: list[FileRecord]) -> list[dict[str, Any]]:
@@ -152,7 +152,7 @@ def export_scan_html(
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>hahguard Forensic Report — {html.escape(str(scan_summary.get("scan_id", "")))}</title>
+<title>hashguard Forensic Report — {html.escape(str(scan_summary.get("scan_id", "")))}</title>
 <style>
   body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace; background:#0b1120; color:#e2e8f0; margin:0; padding:32px; }}
   .container {{ max-width:1200px; margin:0 auto; }}
@@ -181,7 +181,7 @@ def export_scan_html(
 <div class="container">
   <div class="header">
     <div>
-      <div class="brand">hahguard // File System Forensics Report</div>
+      <div class="brand">hashguard // File System Forensics Report</div>
       <div class="subtitle">File Integrity Monitoring &amp; Tamper Detection — Scan {html.escape(str(scan_summary.get("scan_id", "")))}</div>
     </div>
     <div class="status-pill">{html.escape(status)}</div>
@@ -220,7 +220,7 @@ def write_report(
     """Generate a report in json, csv, or html format and optionally write to disk."""
     scan = store.get_scan(scan_id)
     if scan is None:
-        raise ValueError("No scan results found in store. Run 'hahguard scan' first.")
+        raise ValueError("No scan results found in store. Run 'hashguard scan' first.")
 
     fmt_lower = fmt.lower()
     if fmt_lower == "json":

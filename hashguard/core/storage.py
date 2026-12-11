@@ -11,12 +11,12 @@ import sqlite3
 from pathlib import Path
 from typing import Any, Iterator
 
-from hahguard.core.forensics import utc_now_iso
-from hahguard.core.hashing import compute_hmac_hex, verify_hmac_hex
-from hahguard.core.models import FileRecord, ScanSummary
+from hashguard.core.forensics import utc_now_iso
+from hashguard.core.hashing import compute_hmac_hex, verify_hmac_hex
+from hashguard.core.models import FileRecord, ScanSummary
 
-DEFAULT_STORE_DIR = Path(".hahguard")
-DEFAULT_DB_PATH = DEFAULT_STORE_DIR / "hahguard.db"
+DEFAULT_STORE_DIR = Path(".hashguard")
+DEFAULT_DB_PATH = DEFAULT_STORE_DIR / "hashguard.db"
 
 
 class ForensicStore:
@@ -32,7 +32,7 @@ class ForensicStore:
         return self.db_path.parent / f".{self.db_path.stem}.custody.key"
 
     def _load_or_create_key(self) -> bytes:
-        env_key = os.environ.get("HAHGUARD_KEY")
+        env_key = os.environ.get("HASHGUARD_KEY")
         if env_key:
             return hashlib.sha256(env_key.encode("utf-8")).digest()
 

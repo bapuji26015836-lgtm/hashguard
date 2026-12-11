@@ -10,11 +10,11 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-from hahguard.core.forensics import capture_file_record, ns_to_iso, utc_now_iso
-from hahguard.core.hashing import DEFAULT_CHUNK_SIZE, localize_modified_chunks
-from hahguard.core.models import FileRecord, FindingType, ScanSummary, Severity, TamperFinding
-from hahguard.core.rules import RuleEngine
-from hahguard.core.storage import ForensicStore
+from hashguard.core.forensics import capture_file_record, ns_to_iso, utc_now_iso
+from hashguard.core.hashing import DEFAULT_CHUNK_SIZE, localize_modified_chunks
+from hashguard.core.models import FileRecord, FindingType, ScanSummary, Severity, TamperFinding
+from hashguard.core.rules import RuleEngine
+from hashguard.core.storage import ForensicStore
 
 DEFAULT_EXCLUDES = [
     ".git/*",
@@ -22,8 +22,8 @@ DEFAULT_EXCLUDES = [
     "__pycache__/*",
     "**/__pycache__/*",
     "*.pyc",
-    ".hahguard/*",
-    "**/.hahguard/*",
+    ".hashguard/*",
+    "**/.hashguard/*",
 ]
 
 
@@ -319,7 +319,7 @@ def run_integrity_scan(
 
     loaded = store.get_baseline(baseline_id)
     if loaded is None:
-        raise ValueError("No baseline found in forensic store. Run 'hahguard init <path>' first.")
+        raise ValueError("No baseline found in forensic store. Run 'hashguard init <path>' first.")
 
     meta, baseline_records = loaded
     hmac_valid = store.verify_baseline_hmac(meta, baseline_records)

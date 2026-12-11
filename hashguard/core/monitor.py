@@ -8,9 +8,9 @@ import time
 from pathlib import Path
 from typing import Callable
 
-from hahguard.core.models import ScanSummary, TamperFinding
-from hahguard.core.scanner import run_integrity_scan
-from hahguard.core.storage import ForensicStore
+from hashguard.core.models import ScanSummary, TamperFinding
+from hashguard.core.scanner import run_integrity_scan
+from hashguard.core.storage import ForensicStore
 
 
 def _finding_fingerprint(f: TamperFinding) -> str:

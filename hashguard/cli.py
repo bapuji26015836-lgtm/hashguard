@@ -1,4 +1,4 @@
-"""Command-line interface for hahguard File Integrity Monitoring & Tamper Detection."""
+"""Command-line interface for hashguard File Integrity Monitoring & Tamper Detection."""
 
 from __future__ import annotations
 
@@ -12,14 +12,14 @@ import tempfile
 import time
 from pathlib import Path
 
-from hahguard import __app_name__, __domain__, __title__, __version__
-from hahguard.core.charts import generate_forensic_charts
-from hahguard.core.forensics import capture_file_record, ns_to_iso
-from hahguard.core.monitor import watch_directory
-from hahguard.core.reporter import build_macb_timeline, export_timeline_csv, write_report
-from hahguard.core.rules import RuleEngine
-from hahguard.core.scanner import create_baseline, run_integrity_scan, walk_target_files
-from hahguard.core.storage import DEFAULT_DB_PATH, ForensicStore
+from hashguard import __app_name__, __domain__, __title__, __version__
+from hashguard.core.charts import generate_forensic_charts
+from hashguard.core.forensics import capture_file_record, ns_to_iso
+from hashguard.core.monitor import watch_directory
+from hashguard.core.reporter import build_macb_timeline, export_timeline_csv, write_report
+from hashguard.core.rules import RuleEngine
+from hashguard.core.scanner import create_baseline, run_integrity_scan, walk_target_files
+from hashguard.core.storage import DEFAULT_DB_PATH, ForensicStore
 
 
 def _use_color() -> bool:
@@ -392,7 +392,7 @@ def cmd_charts(args: argparse.Namespace) -> int:
 
 
 def cmd_serve(args: argparse.Namespace) -> int:
-    from hahguard.web.server import run_server
+    from hashguard.web.server import run_server
 
     store = _store_from_args(args)
     _print_banner()
@@ -405,7 +405,7 @@ def cmd_demo(args: argparse.Namespace) -> int:
     _print_banner()
     print(_c("Running isolated forensic tamper simulation...", "36;1"))
 
-    with tempfile.TemporaryDirectory(prefix="hahguard_demo_") as tmp:
+    with tempfile.TemporaryDirectory(prefix="hashguard_demo_") as tmp:
         root = Path(tmp)
         evidence_dir = root / "evidence_volume"
         evidence_dir.mkdir()
@@ -480,12 +480,12 @@ def cmd_demo(args: argparse.Namespace) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="hahguard",
+        prog="hashguard",
         description=f"{__app_name__} — {__title__} ({__domain__})",
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     parser.add_argument("--db", help=f"Path to forensic SQLite DB (default: {DEFAULT_DB_PATH})")
-    parser.add_argument("--key", help="Custody passphrase/key for HMAC sealing (or set HAHGUARD_KEY)")
+    parser.add_argument("--key", help="Custody passphrase/key for HMAC sealing (or set HASHGUARD_KEY)")
 
     sub = parser.add_subparsers(dest="command", required=True)
 

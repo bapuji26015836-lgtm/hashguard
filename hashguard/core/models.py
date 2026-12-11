@@ -1,4 +1,4 @@
-"""Core data models for hahguard file integrity monitoring and forensics."""
+"""Core data models for hashguard file integrity monitoring and forensics."""
 
 from __future__ import annotations
 

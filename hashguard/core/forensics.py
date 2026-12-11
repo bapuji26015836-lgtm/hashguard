@@ -11,8 +11,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from hahguard.core.hashing import DEFAULT_CHUNK_SIZE, stream_file_forensics
-from hahguard.core.models import FileRecord, ForensicTimestamps
+from hashguard.core.hashing import DEFAULT_CHUNK_SIZE, stream_file_forensics
+from hashguard.core.models import FileRecord, ForensicTimestamps
 
 # Known file magic signatures -> (canonical type, expected extensions)
 MAGIC_SIGNATURES: list[tuple[bytes, int, str, set[str]]] = [

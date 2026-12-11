@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from hahguard.core.models import Severity
+from hashguard.core.models import Severity
 
 # Built-in forensic IOC rule pack (YARA-compatible syntax)
 BUILTIN_YARA_RULES = r'''

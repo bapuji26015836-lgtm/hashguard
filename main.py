@@ -1,4 +1,4 @@
-"""Interactive terminal menu entry point for hahguard (File Integrity Monitoring & Tamper Detection)."""
+"""Interactive terminal menu entry point for hashguard (File Integrity Monitoring & Tamper Detection)."""
 
 from __future__ import annotations
 
@@ -7,14 +7,14 @@ import os
 import sys
 from pathlib import Path
 
-from hahguard import __app_name__, __domain__, __title__, __version__
-from hahguard.cli import cmd_demo
-from hahguard.core.charts import generate_forensic_charts
-from hahguard.core.forensics import capture_file_record, ns_to_iso
-from hahguard.core.reporter import build_macb_timeline, write_report
-from hahguard.core.rules import RuleEngine
-from hahguard.core.scanner import create_baseline, run_integrity_scan, walk_target_files
-from hahguard.core.storage import DEFAULT_DB_PATH, ForensicStore
+from hashguard import __app_name__, __domain__, __title__, __version__
+from hashguard.cli import cmd_demo
+from hashguard.core.charts import generate_forensic_charts
+from hashguard.core.forensics import capture_file_record, ns_to_iso
+from hashguard.core.reporter import build_macb_timeline, write_report
+from hashguard.core.rules import RuleEngine
+from hashguard.core.scanner import create_baseline, run_integrity_scan, walk_target_files
+from hashguard.core.storage import DEFAULT_DB_PATH, ForensicStore
 
 
 def _prompt_nonempty(label: str, default: str | None = None) -> str:
@@ -56,7 +56,7 @@ def run_interactive_menu(db_path: Path | None = None) -> int:
 
         try:
             if choice == "0":
-                print("Exiting hahguard. Stay vigilant.")
+                print("Exiting hashguard. Stay vigilant.")
                 return 0
 
             elif choice == "1":
@@ -161,7 +161,7 @@ def main() -> int:
     try:
         return run_interactive_menu()
     except KeyboardInterrupt:
-        print("\nExiting hahguard.")
+        print("\nExiting hashguard.")
         return 0
 
 
