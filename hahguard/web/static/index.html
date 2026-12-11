@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>hahguard — File Integrity Monitoring &amp; Tamper Detection</title>
+<style>
+  :root {
+    --bg: #070b14;
+    --panel: #0f172a;
+    --panel-2: #111c33;
+    --border: #1e293b;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --green: #10b981;
+    --red: #ef4444;
+    --orange: #f97316;
+    --amber: #f59e0b;
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); }
+  code, pre, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .shell { max-width: 1360px; margin: 0 auto; padding: 24px; }
+  .topbar { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:16px; padding-bottom:18px; border-bottom:1px solid var(--border); margin-bottom:20px; }
+  .brand { display:flex; align-items:center; gap:12px; }
+  .logo { width:38px; height:38px; border-radius:10px; background:linear-gradient(135deg,#0284c7,#22d3ee); display:grid; place-items:center; font-weight:800; color:#04111d; letter-spacing:-0.5px; }
+  .title { font-size:20px; font-weight:700; letter-spacing:0.2px; }
+  .subtitle { font-size:12px; color:var(--muted); margin-top:2px; }
+  .pill-row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .pill { padding:6px 12px; border-radius:999px; font-size:12px; font-weight:600; border:1px solid var(--border); background:var(--panel); }
+  .pill.ok { border-color:#065f46; background:#064e3b55; color:#34d399; }
+  .pill.bad { border-color:#7f1d1d; background:#7f1d1d55; color:#fca5a5; }
+  .actions { display:grid; grid-template-columns: 1.4fr 1fr; gap:14px; margin-bottom:20px; }
+  @media (max-width: 900px) { .actions { grid-template-columns: 1fr; } }
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:16px; }
+  .card h3 { margin:0 0 10px 0; font-size:13px; text-transform:uppercase; letter-spacing:0.7px; color:var(--muted); }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  input, select { background:#060a12; border:1px solid var(--border); color:var(--text); padding:9px 11px; border-radius:8px; font-size:13px; flex:1; min-width:140px; }
+  button { background:#0284c7; color:#fff; border:none; padding:9px 14px; border-radius:8px; font-weight:600; font-size:13px; cursor:pointer; transition:opacity .15s; }
+  button:hover { opacity:0.9; }
+  button.secondary { background:#1e293b; color:var(--text); }
+  button.danger { background:#dc2626; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit, minmax(185px, 1fr)); gap:14px; margin-bottom:20px; }
+  .kpi { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:15px; }
+  .kpi-label { font-size:11px; text-transform:uppercase; letter-spacing:0.7px; color:var(--muted); }
+  .kpi-val { font-size:26px; font-weight:700; margin-top:6px; }
+  .tabs { display:flex; gap:8px; border-bottom:1px solid var(--border); margin-bottom:16px; flex-wrap:wrap; }
+  .tab { padding:10px 14px; cursor:pointer; font-size:13px; font-weight:600; color:var(--muted); border-bottom:2px solid transparent; }
+  .tab.active { color:var(--accent); border-bottom-color:var(--accent); }
+  .hidden { display:none; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { text-align:left; padding:11px 12px; border-bottom:1px solid var(--border); vertical-align:top; }
+  th { font-size:11px; text-transform:uppercase; letter-spacing:0.6px; color:var(--muted); background:#0b1222; }
+  .badge { display:inline-block; padding:3px 8px; border-radius:5px; font-size:11px; font-weight:700; }
+  .sev-CRITICAL { background:#7f1d1d; color:#fecaca; }
+  .sev-HIGH { background:#7c2d12; color:#fed7aa; }
+  .sev-MEDIUM { background:#713f12; color:#fef08a; }
+  .sev-LOW { background:#1e3a8a; color:#bfdbfe; }
+  .sev-INFO { background:#1e293b; color:#cbd5e1; }
+  .macb { font-family:monospace; background:#020617; padding:3px 7px; border-radius:4px; color:#38bdf8; border:1px solid #1e293b; }
+  pre { background:#020617; padding:10px; border-radius:8px; font-size:11px; overflow-x:auto; color:#cbd5e1; margin:6px 0 0 0; }
+  .toast { margin-top:10px; font-size:12px; color:#38bdf8; min-height:18px; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo">HG</div>
+      <div>
+        <div class="title">hahguard <span style="color:var(--muted);font-weight:400;">// File Integrity Monitoring &amp; Tamper Detection</span></div>
+        <div class="subtitle" id="metaLine">Domain: File System Forensics &bull; Loading custody state...</div>
+      </div>
+    </div>
+    <div class="pill-row">
+      <span class="pill" id="chainPill">Audit Chain: ...</span>
+      <span class="pill" id="scanStatusPill">Status: ...</span>
+      <button class="secondary" onclick="downloadReport('html')">Export HTML</button>
+      <button class="secondary" onclick="downloadReport('csv')">CSV</button>
+      <button class="secondary" onclick="downloadReport('json')">JSON</button>
+    </div>
+  </div>
+
+  <div class="actions">
+    <div class="card">
+      <h3>Seal New Cryptographic Baseline</h3>
+      <div class="row">
+        <input id="basePath" placeholder="Directory or file path to seal (e.g. C:\evidence)" />
+        <input id="baseName" placeholder="Optional baseline name" style="max-width:190px;" />
+        <button onclick="createBaseline()">Seal Baseline</button>
+      </div>
+      <div class="toast" id="baseToast"></div>
+    </div>
+    <div class="card">
+      <h3>Run Integrity &amp; Tamper Scan</h3>
+      <div class="row">
+        <select id="baselineSelect"></select>
+        <button onclick="runScan()">Verify Integrity</button>
+      </div>
+      <div class="toast" id="scanToast"></div>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="kpi-label">Verified Clean</div><div class="kpi-val" id="kpiClean" style="color:var(--green);">-</div></div>
+    <div class="kpi"><div class="kpi-label">Total Findings</div><div class="kpi-val" id="kpiFindings">-</div></div>
+    <div class="kpi"><div class="kpi-label">Critical / High</div><div class="kpi-val" id="kpiCritHigh" style="color:var(--red);">-</div></div>
+    <div class="kpi"><div class="kpi-label">Sealed Baselines</div><div class="kpi-val" id="kpiBaselines">-</div></div>
+    <div class="kpi"><div class="kpi-label">Last Scan Latency</div><div class="kpi-val" id="kpiLatency">-</div></div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('findings', this)">Tamper Findings</div>
+    <div class="tab" onclick="switchTab('timeline', this)">MACB Forensic Timeline</div>
+    <div class="tab" onclick="switchTab('rules', this)">YARA / IOC Rules</div>
+    <div class="tab" onclick="switchTab('inspect', this)">Single-File Triage</div>
+    <div class="tab" onclick="switchTab('ledger', this)">Chain-of-Custody Ledger</div>
+  </div>
+
+  <div id="tab-findings" class="card">
+    <div class="row" style="margin-bottom:12px;">
+      <input id="findingFilter" placeholder="Filter by path, type, or summary..." oninput="renderFindings()" />
+      <select id="sevFilter" style="max-width:180px;" onchange="renderFindings()">
+        <option value="ALL">All Severities</option>
+        <option value="CRITICAL">CRITICAL</option>
+        <option value="HIGH">HIGH</option>
+        <option value="MEDIUM">MEDIUM</option>
+        <option value="LOW">LOW</option>
+      </select>
+    </div>
+    <table>
+      <thead><tr><th>Severity</th><th>Type</th><th>Path</th><th>Forensic Summary</th><th>Details</th></tr></thead>
+      <tbody id="findingsBody"></tbody>
+    </table>
+  </div>
+
+  <div id="tab-timeline" class="card hidden">
+    <div class="row" style="margin-bottom:12px; justify-content:space-between;">
+      <span style="color:var(--muted);font-size:13px;">Chronological MACB (Modified / Accessed / Changed / Born) filesystem activity</span>
+      <button class="secondary" onclick="loadTimeline()">Refresh Timeline</button>
+    </div>
+    <table>
+      <thead><tr><th>Timestamp (UTC)</th><th>MACB</th><th>Path</th><th>Size</th><th>Entropy</th><th>Magic</th><th>Timestomp Flags</th></tr></thead>
+      <tbody id="timelineBody"></tbody>
+    </table>
+  </div>
+
+  <div id="tab-rules" class="card hidden">
+    <div class="row" style="margin-bottom:14px;">
+      <input id="huntPath" placeholder="Directory or file path for standalone YARA / IOC hunt..." />
+      <button onclick="runHunt()">Run IOC Hunt</button>
+    </div>
+    <div id="huntToast" class="toast" style="margin-bottom:10px;"></div>
+    <div id="huntResults" style="margin-bottom:18px;"></div>
+    <h3 style="margin-bottom:10px;">Loaded Forensic Signature Rules</h3>
+    <table>
+      <thead><tr><th>Severity</th><th>Rule</th><th>Tags</th><th>MITRE</th><th>Description</th></tr></thead>
+      <tbody id="rulesBody"></tbody>
+    </table>
+  </div>
+
+  <div id="tab-inspect" class="card hidden">
+    <div class="row" style="margin-bottom:14px;">
+      <input id="inspectPath" placeholder="Enter absolute file path for deep forensic inspection..." />
+      <button onclick="inspectFile()">Inspect File</button>
+    </div>
+    <div id="inspectOut" style="color:var(--muted);font-size:13px;">Enter a file path above to analyze SHA-256, BLAKE2b, Shannon entropy, magic bytes, MACB timestamps, NTFS ADS, and timestomp artifacts.</div>
+  </div>
+
+  <div id="tab-ledger" class="card hidden">
+    <table>
+      <thead><tr><th>Seq</th><th>Timestamp (UTC)</th><th>Event</th><th>Prev Hash</th><th>Entry Hash</th><th>Payload</th></tr></thead>
+      <tbody id="ledgerBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+let overviewData = null;
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+}
+
+async function fetchOverview() {
+  const res = await fetch("/api/overview");
+  overviewData = await res.json();
+  document.getElementById("metaLine").textContent = `Domain: ${overviewData.domain} • v${overviewData.version} • DB: ${overviewData.db_path}`;
+
+  const chainPill = document.getElementById("chainPill");
+  if (overviewData.custody.chain_valid) {
+    chainPill.className = "pill ok";
+    chainPill.textContent = `Audit Chain: VALID (${overviewData.custody.chain_entries})`;
+  } else {
+    chainPill.className = "pill bad";
+    chainPill.textContent = `Audit Chain: TAMPERED`;
+  }
+
+  const sel = document.getElementById("baselineSelect");
+  const prev = sel.value;
+  sel.innerHTML = "";
+  (overviewData.baselines || []).forEach(b => {
+    const opt = document.createElement("option");
+    opt.value = b.baseline_id;
+    opt.textContent = `${b.name} (${b.file_count} files) [${b.hmac_valid ? "HMAC OK" : "HMAC FAIL"}]`;
+    sel.appendChild(opt);
+  });
+  if (prev) sel.value = prev;
+
+  document.getElementById("kpiBaselines").textContent = (overviewData.baselines || []).length;
+
+  const scan = overviewData.latest_scan;
+  const statusPill = document.getElementById("scanStatusPill");
+  if (scan) {
+    statusPill.textContent = `Status: ${scan.status}`;
+    statusPill.className = scan.status === "INTEGRITY_VERIFIED" ? "pill ok" : "pill bad";
+    document.getElementById("kpiClean").textContent = `${scan.verified_clean}/${scan.total_baseline_files}`;
+    document.getElementById("kpiFindings").textContent = scan.findings.length;
+    const ch = (scan.severity_counts.CRITICAL || 0) + (scan.severity_counts.HIGH || 0);
+    document.getElementById("kpiCritHigh").textContent = ch;
+    document.getElementById("kpiLatency").textContent = `${scan.duration_ms} ms`;
+  } else {
+    statusPill.textContent = "Status: NO SCANS YET";
+    statusPill.className = "pill";
+  }
+
+  renderFindings();
+  renderLedger();
+}
+
+function renderFindings() {
+  const tbody = document.getElementById("findingsBody");
+  const scan = overviewData?.latest_scan;
+  if (!scan || !scan.findings.length) {
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--muted);">No findings recorded. Seal a baseline and run a scan.</td></tr>`;
+    return;
+  }
+  const q = document.getElementById("findingFilter").value.toLowerCase();
+  const sev = document.getElementById("sevFilter").value;
+  const rows = scan.findings.filter(f => {
+    if (sev !== "ALL" && f.severity !== sev) return false;
+    const hay = `${f.rel_path} ${f.finding_type} ${f.summary}`.toLowerCase();
+    return !q || hay.includes(q);
+  });
+  tbody.innerHTML = rows.map(f => `
+    <tr>
+      <td><span class="badge sev-${esc(f.severity)}">${esc(f.severity)}</span></td>
+      <td><code>${esc(f.finding_type)}</code></td>
+      <td><code>${esc(f.rel_path)}</code></td>
+      <td>${esc(f.summary)}</td>
+      <td><details><summary style="cursor:pointer;color:var(--accent);">Inspect</summary><pre>${esc(JSON.stringify(f.details, null, 2))}</pre></details></td>
+    </tr>
+  `).join("") || `<tr><td colspan="5" style="text-align:center;color:var(--muted);">No findings match current filter.</td></tr>`;
+}
+
+function renderLedger() {
+  const tbody = document.getElementById("ledgerBody");
+  const entries = overviewData?.audit_ledger || [];
+  tbody.innerHTML = entries.map(e => `
+    <tr>
+      <td class="mono">#${e.seq}</td>
+      <td class="mono">${esc(e.timestamp)}</td>
+      <td><code>${esc(e.event_type)}</code></td>
+      <td class="mono">${esc(e.prev_hash.slice(0,12))}...</td>
+      <td class="mono">${esc(e.entry_hash.slice(0,12))}...</td>
+      <td><pre>${esc(JSON.stringify(e.payload))}</pre></td>
+    </tr>
+  `).join("") || `<tr><td colspan="6" style="text-align:center;color:var(--muted);">Audit ledger empty.</td></tr>`;
+}
+
+async function createBaseline() {
+  const path = document.getElementById("basePath").value.trim();
+  const name = document.getElementById("baseName").value.trim();
+  const toast = document.getElementById("baseToast");
+  if (!path) { toast.textContent = "Please enter a target directory or file path."; return; }
+  toast.textContent = "Capturing hashes and forensic metadata...";
+  const res = await fetch("/api/baselines", {
+    method: "POST",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({path, name})
+  });
+  const data = await res.json();
+  if (!res.ok) { toast.textContent = `Error: ${data.error}`; return; }
+  toast.textContent = `Sealed baseline ${data.baseline_id} (${data.file_count} files)`;
+  await fetchOverview();
+}
+
+async function runScan() {
+  const baseline_id = document.getElementById("baselineSelect").value;
+  const toast = document.getElementById("scanToast");
+  toast.textContent = "Running differential tamper scan...";
+  const res = await fetch("/api/scan", {
+    method: "POST",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({baseline_id})
+  });
+  const data = await res.json();
+  if (!res.ok) { toast.textContent = `Error: ${data.error}`; return; }
+  toast.textContent = `Scan ${data.scan_id}: ${data.status} (${data.findings.length} findings)`;
+  await fetchOverview();
+}
+
+async function loadTimeline() {
+  const baseline_id = document.getElementById("baselineSelect").value;
+  const res = await fetch(`/api/timeline?baseline=${encodeURIComponent(baseline_id)}`);
+  const data = await res.json();
+  const tbody = document.getElementById("timelineBody");
+  tbody.innerHTML = (data.events || []).map(ev => `
+    <tr>
+      <td class="mono">${esc(ev.timestamp)}</td>
+      <td><span class="macb">${esc(ev.macb)}</span></td>
+      <td><code>${esc(ev.rel_path)}</code></td>
+      <td class="mono">${ev.size} B</td>
+      <td class="mono">${Number(ev.entropy).toFixed(3)}</td>
+      <td>${esc(ev.magic_type)}</td>
+      <td style="color:${ev.timestomp_flags.length ? 'var(--red)' : 'var(--muted)'}">${esc(ev.timestomp_flags.join(', ') || 'Clean')}</td>
+    </tr>
+  `).join("") || `<tr><td colspan="7" style="text-align:center;color:var(--muted);">No timeline events available.</td></tr>`;
+}
+
+async function inspectFile() {
+  const path = document.getElementById("inspectPath").value.trim();
+  const out = document.getElementById("inspectOut");
+  if (!path) return;
+  out.textContent = "Inspecting file...";
+  const res = await fetch(`/api/inspect?path=${encodeURIComponent(path)}`);
+  const data = await res.json();
+  if (!res.ok) { out.innerHTML = `<span style="color:var(--red);">${esc(data.error)}</span>`; return; }
+  out.innerHTML = `<pre>${esc(JSON.stringify(data, null, 2))}</pre>`;
+}
+
+async function loadRules() {
+  const res = await fetch("/api/rules");
+  const data = await res.json();
+  const tbody = document.getElementById("rulesBody");
+  tbody.innerHTML = (data.rules || []).map(r => `
+    <tr>
+      <td><span class="badge sev-${esc(r.severity)}">${esc(r.severity)}</span></td>
+      <td><code>${esc(r.name)}</code></td>
+      <td>${esc((r.tags || []).join(', '))}</td>
+      <td class="mono">${esc(r.meta?.mitre || '-')}</td>
+      <td>${esc(r.meta?.description || '')}</td>
+    </tr>
+  `).join("");
+}
+
+async function runHunt() {
+  const path = document.getElementById("huntPath").value.trim();
+  const toast = document.getElementById("huntToast");
+  const out = document.getElementById("huntResults");
+  if (!path) { toast.textContent = "Enter a target path to hunt."; return; }
+  toast.textContent = "Scanning files against YARA / IOC signatures...";
+  const res = await fetch("/api/hunt", {
+    method: "POST",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({path})
+  });
+  const data = await res.json();
+  if (!res.ok) { toast.textContent = `Error: ${data.error}`; return; }
+  toast.textContent = `Scanned ${data.files_scanned} file(s) — ${data.matches.length} IOC match(es) found.`;
+  if (!data.matches.length) {
+    out.innerHTML = `<div style="color:var(--green);font-size:13px;">Zero IOC matches detected.</div>`;
+    return;
+  }
+  out.innerHTML = `<pre>${esc(JSON.stringify(data.matches, null, 2))}</pre>`;
+}
+
+function downloadReport(fmt) {
+  window.open(`/api/report?format=${encodeURIComponent(fmt)}`, "_blank");
+}
+
+function switchTab(name, el) {
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  el.classList.add("active");
+  ["findings","timeline","rules","inspect","ledger"].forEach(id => {
+    document.getElementById(`tab-${id}`).classList.toggle("hidden", id !== name);
+  });
+  if (name === "timeline") loadTimeline();
+  if (name === "rules") loadRules();
+}
+
+fetchOverview();
+</script>
+</body>
+</html>

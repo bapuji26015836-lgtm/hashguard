@@ -1,0 +1,22 @@
+# Python bytecode & caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# hahguard local forensic databases, custody keys & runtime logs
+.hahguard/
+*.db
+*.db-wal
+*.db-shm
+*.custody.key
+alerts.jsonl
+
+# IDE / OS junk
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

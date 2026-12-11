@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hahguard"
+version = "1.0.0"
+description = "hahguard: File Integrity Monitoring and Tamper Detection for File System Forensics"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [
+    {name = "hahguard Forensics"}
+]
+keywords = ["forensics", "file-integrity-monitoring", "fim", "tamper-detection", "timestomping", "dfir"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Information Technology",
+    "Intended Audience :: System Administrators",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Security",
+    "Topic :: System :: Filesystems",
+]
+
+[project.scripts]
+hahguard = "hahguard.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["hahguard*"]
+
+[tool.setuptools.package-data]
+hahguard = ["web/static/*"]
